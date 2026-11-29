@@ -19,6 +19,7 @@ test("thumbnail endpoint serves published images and blocks draft images anonymo
     assert.equal(response.status, 200);
     assert.equal(response.headers.get("content-type"), "image/webp");
     assert.match(response.headers.get("cache-control") || "", /no-store/);
+    assert.match(response.headers.get("content-security-policy") || "", /default-src 'none'/);
     await collection.updateOne({ _id: inserted.insertedId }, { $set: { status: "draft" } });
     response = await fetch(url);
     assert.equal(response.status, 404);

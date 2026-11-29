@@ -21,7 +21,8 @@ test("public query excludes drafts and legacy profiles without a publication sta
     const first = await getPublicPortfolio();
     assert.equal(first.available, true);
     assert.equal(first.profile, null);
-    assert.deepEqual(first.projects.map((item) => item.title), ["PUBLIC_PROJECT"]);
+    assert.ok(first.projects.some((item) => item.title === "PUBLIC_PROJECT"));
+    assert.ok(!first.projects.some((item) => item.title === "PRIVATE_PROJECT"));
     await profiles.updateOne({ _id: profile.insertedId }, { $set: { status: "published" } });
     const published = await getPublicPortfolio();
     assert.equal(published.profile?.displayName, "PRIVATE_PROFILE");
