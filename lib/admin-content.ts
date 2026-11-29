@@ -1,4 +1,4 @@
-export const contentKinds = ["skill", "credential", "timeline"] as const;
+export const contentKinds = ["skill", "credential", "timeline", "project"] as const;
 export type ContentKind = typeof contentKinds[number];
 export type EditableKind = ContentKind | "profile";
 
@@ -34,6 +34,16 @@ export const fields: Record<EditableKind, Field[]> = {
     { name: "endDate", label: "종료일", max: 10, type: "date" },
     { name: "description", label: "활동 설명", max: 5000, type: "textarea" },
   ],
+  project: [
+    { name: "title", label: "프로젝트 이름", max: 160, required: true },
+    { name: "slug", label: "페이지 주소 (영문 소문자, 숫자, 하이픈)", max: 160, required: true },
+    { name: "summary", label: "한 줄 설명", max: 500, type: "textarea" },
+    { name: "description", label: "상세 설명", max: 20000, type: "textarea" },
+    { name: "technologies", label: "사용 기술 (쉼표로 구분)", max: 3000 },
+    { name: "repositoryUrl", label: "저장소 주소", max: 2048, type: "url" },
+    { name: "liveUrl", label: "서비스 주소", max: 2048, type: "url" },
+    { name: "imageUrl", label: "이미지 주소", max: 2048, type: "url" },
+  ],
 };
 
 export function isContentKind(value: string): value is ContentKind {
@@ -64,10 +74,10 @@ export function parseContent(kind: EditableKind, form: FormData): Record<string,
   const result: Record<string, unknown> = {};
   for (const field of fields[kind]) {
     const value = readText(form, field);
-    if (field.name === "interests") {
-      const interests = value.split(",").map((item) => item.trim()).filter(Boolean);
-      if (interests.length > 30 || interests.some((item) => item.length > 100)) throw new InputError("관심 분야는 항목당 100자, 최대 30개까지 입력해 주세요.");
-      result.interests = interests;
+    if (field.name === "interests" || field.name === "technologies") {
+      const items = value.split(",").map((item) => item.trim()).filter(Boolean);
+      if (items.length > 30 || items.some((item) => item.length > 100)) throw new InputError(`${field.label}은(는) 항목당 100자, 최대 30개까지 입력해 주세요.`);
+      result[field.name] = items;
     } else {
       result[field.name] = value ? (field.type === "date" ? new Date(`${value}T00:00:00.000Z`) : value) : undefined;
     }
@@ -79,6 +89,12 @@ export function parseContent(kind: EditableKind, form: FormData): Record<string,
     if (typeof rawOrder !== "string" || !/^-?\d{1,5}$/.test(rawOrder)) throw new InputError("표시 순서는 -99999부터 99999까지 정수로 입력해 주세요.");
     result.status = status;
     result.sortOrder = Number(rawOrder);
+  }
+  if (kind === "project") {
+    if (typeof result.slug !== "string" || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(result.slug)) throw new InputError("페이지 주소는 영문 소문자, 숫자, 하이픈으로 입력해 주세요.");
+    const featured = form.get("featured");
+    if (featured !== null && featured !== "on") throw new InputError("대표 프로젝트 설정을 확인해 주세요.");
+    result.featured = featured === "on";
   }
   const start = result[kind === "credential" ? "issuedAt" : "startDate"];
   const end = result[kind === "credential" ? "expiresAt" : "endDate"];

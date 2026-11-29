@@ -6,10 +6,10 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { isContentKind, parseContent, InputError, type ContentKind } from "@/lib/admin-content";
 import { connectToDatabase } from "@/lib/db";
-import { Profile, Skill, Credential, Timeline } from "@/lib/models";
+import { Profile, Skill, Credential, Timeline, Project } from "@/lib/models";
 
 function modelFor(kind: ContentKind): Model<Record<string, unknown>> {
-  return ({ skill: Skill, credential: Credential, timeline: Timeline }[kind]) as unknown as Model<Record<string, unknown>>;
+  return ({ skill: Skill, credential: Credential, timeline: Timeline, project: Project }[kind]) as unknown as Model<Record<string, unknown>>;
 }
 
 function messageUrl(message: string, kind: string) {
@@ -43,6 +43,7 @@ export async function saveContent(_previous: SaveState, form: FormData): Promise
   } catch (err) {
     if (err instanceof InputError) error = err.message;
     else if (err instanceof mongoose.Error.ValidationError) error = "입력값을 다시 확인해 주세요.";
+    else if (typeof err === "object" && err !== null && "code" in err && err.code === 11000) error = "이미 사용 중인 페이지 주소입니다. 다른 주소를 입력해 주세요.";
     else error = "저장하지 못했습니다. 데이터베이스 연결 상태를 확인해 주세요.";
   }
   if (error) return { ok: false, message: error };

@@ -23,7 +23,16 @@ test("skill input requires valid status, order and title", () => {
   data.set("status", "draft");
   data.set("sortOrder", "1.5");
   assert.throws(() => parseContent("skill", data), InputError);
-  assert.equal(isContentKind("project"), false);
+  assert.equal(isContentKind("unknown"), false);
+});
+
+test("project slugs, technologies and featured status are validated", () => {
+  const data = form({ title: " Test ", slug: "test-project", technologies: "Docker, Next.js", status: "draft", sortOrder: "0", featured: "on" });
+  const result = parseContent("project", data);
+  assert.equal(result.featured, true);
+  assert.deepEqual(result.technologies, ["Docker", "Next.js"]);
+  data.set("slug", "Bad / URL");
+  assert.throws(() => parseContent("project", data), InputError);
 });
 
 test("invalid URLs and emails are rejected on the server", () => {
