@@ -7,6 +7,7 @@ import { Profile, Skill, Credential, Timeline, Project } from "@/lib/models";
 import { deleteContent } from "./actions";
 import { DeleteButton } from "./delete-button";
 import { Editor } from "./editor";
+import { thumbnailPath } from "@/lib/thumbnail-path";
 import styles from "./panel.module.css";
 
 export const dynamic = "force-dynamic";
@@ -89,7 +90,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
               {section.items.map((item) => <details key={String(item._id)} className={styles.item}>
                 <summary><span>{fieldValue(item.name || item.title)}</span><small>{item.status === "published" ? "공개" : "임시저장"} · 순서 {fieldValue(item.sortOrder)}</small></summary>
                 {section.kind === "project" && item.status === "published" && typeof item.slug === "string" && <Link className={styles.githubLink} href={`/projects/${encodeURIComponent(item.slug)}`} target="_blank">공개 상세 페이지 보기 ↗</Link>}
-                <Editor kind={section.kind} id={String(item._id)} initialValues={editorValues(section.kind, item)} />
+                <Editor kind={section.kind} id={String(item._id)} initialValues={editorValues(section.kind, item)} initialThumbnailUrl={section.kind === "project" && item.thumbnail && typeof item.thumbnail === "object" ? thumbnailPath(String(item._id), (item.thumbnail as { updatedAt?: unknown }).updatedAt) : ""} />
                 <form action={deleteContent} className={styles.delete}><input type="hidden" name="kind" value={section.kind} /><input type="hidden" name="id" value={String(item._id)} /><DeleteButton /></form>
               </details>)}
               <details className={styles.newItem}><summary>＋ {section.title} 항목 추가</summary><Editor kind={section.kind} id="new" initialValues={editorValues(section.kind)} /></details>

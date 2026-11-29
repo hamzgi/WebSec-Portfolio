@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connectToDatabase } from "@/lib/db";
 import { Project } from "@/lib/models";
 import { publicHttpUrl } from "@/lib/public-content";
+import { thumbnailPath } from "@/lib/thumbnail-path";
 import styles from "@/app/admin/panel.module.css";
 
 export const dynamic = "force-dynamic";
@@ -15,11 +16,13 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
   if (!project) notFound();
   const repositoryUrl = publicHttpUrl(project.repositoryUrl);
   const liveUrl = publicHttpUrl(project.liveUrl);
+  const thumbnailUrl = thumbnailPath(String(project._id), project.thumbnail?.updatedAt) || publicHttpUrl(project.imageUrl);
   return <main className={styles.page}><article className={styles.shell}>
     <Link className={styles.back} href="/#projects">← 포트폴리오로 돌아가기</Link>
     <section className={styles.section}>
       <p className={styles.eyebrow}>PROJECT / {project.featured ? "FEATURED" : "PORTFOLIO"}</p>
       <div className={styles.projectDetail}><h1>{project.title}</h1><p className={styles.projectSummary}>{project.summary}</p>
+        {thumbnailUrl && <img className={styles.detailThumbnail} src={thumbnailUrl} alt="" referrerPolicy="no-referrer" />}
         {project.technologies?.length > 0 && <ul className={styles.projectTags}>{project.technologies.map((tech, index) => <li key={`${tech}-${index}`}>{tech}</li>)}</ul>}
         {project.description && <div className={styles.projectDescription}>{project.description}</div>}
         <div className={styles.projectLinks}>{repositoryUrl && <a href={repositoryUrl} target="_blank" rel="noopener noreferrer">GitHub 저장소 ↗</a>}{liveUrl && <a href={liveUrl} target="_blank" rel="noopener noreferrer">사이트 방문 ↗</a>}</div>

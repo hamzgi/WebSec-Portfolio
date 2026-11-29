@@ -42,7 +42,7 @@ export const fields: Record<EditableKind, Field[]> = {
     { name: "technologies", label: "사용 기술 (쉼표로 구분)", max: 3000 },
     { name: "repositoryUrl", label: "저장소 주소", max: 2048, type: "url" },
     { name: "liveUrl", label: "서비스 주소", max: 2048, type: "url" },
-    { name: "imageUrl", label: "이미지 주소", max: 2048, type: "url" },
+    { name: "imageUrl", label: "썸네일 이미지 주소 (선택)", max: 2048, type: "url" },
   ],
 };
 

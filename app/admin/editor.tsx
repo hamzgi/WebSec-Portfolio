@@ -1,19 +1,49 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { fields, type EditableKind } from "@/lib/admin-content";
-import { saveContent } from "./actions";
+import { saveContent, type SaveState } from "./actions";
 import styles from "./panel.module.css";
 
 type Values = Record<string, string>;
 
-export function Editor({ kind, id, initialValues }: { kind: EditableKind; id?: string; initialValues: Values }) {
+function safePreviewUrl(value: string): string {
+  try { const url = new URL(value); return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.href : ""; }
+  catch { return ""; }
+}
+
+export function Editor({ kind, id, initialValues, initialThumbnailUrl = "" }: { kind: EditableKind; id?: string; initialValues: Values; initialThumbnailUrl?: string }) {
   const [values, setValues] = useState(initialValues);
-  const [state, action, pending] = useActionState(saveContent, { ok: false, message: "" });
+  const [savedThumbnail, setSavedThumbnail] = useState(initialThumbnailUrl);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [state, action, pending] = useActionState(async (previous: SaveState, data: FormData) => {
+    // React can reset file inputs after a rejected save; retain the selected File for retry.
+    if (kind === "project" && selectedFile) data.set("thumbnailFile", selectedFile);
+    return saveContent(previous, data);
+  }, { ok: false, message: "" });
+  const [preview, setPreview] = useState("");
+  const [fileError, setFileError] = useState("");
+  const [removeThumbnail, setRemoveThumbnail] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (state.ok && id === "new") setValues({ status: "draft", sortOrder: "0" });
-  }, [state, id]);
+    if (!state.ok) return;
+    if (id === "new") setValues({ status: "draft", sortOrder: "0" });
+    if (kind === "project") {
+      setSavedThumbnail(id === "new" ? "" : state.thumbnailUrl || "");
+      setSelectedFile(null);
+      setRemoveThumbnail(false);
+      setFileError("");
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  }, [state, id, kind]);
+  useEffect(() => {
+    if (!selectedFile) { setPreview(""); return; }
+    const objectUrl = URL.createObjectURL(selectedFile);
+    setPreview(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [selectedFile]);
   function change(name: string, value: string) { setValues((current) => ({ ...current, [name]: value })); }
+  const visiblePreview = preview || (!removeThumbnail ? savedThumbnail : "") || safePreviewUrl(values.imageUrl || "");
   return (
     <form action={action} className={styles.editor}>
       <input type="hidden" name="kind" value={kind} />
@@ -35,6 +65,21 @@ export function Editor({ kind, id, initialValues }: { kind: EditableKind; id?: s
         </>}
         {kind === "project" && <label className={styles.checkbox}><input name="featured" type="checkbox" checked={values.featured === "true"} onChange={(e) => change("featured", String(e.target.checked))} /><span>대표 프로젝트로 표시</span></label>}
       </div>
+      {kind === "project" && <div className={styles.thumbnailEditor}>
+        <label><span>썸네일 파일</span><input ref={fileInput} name="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
+          const file = event.target.files?.[0] || null;
+          setFileError("");
+          if (file && file.size === 0) { setFileError("이미지 파일이 비어 있습니다."); event.target.value = ""; setSelectedFile(null); return; }
+          if (file && file.size > 3 * 1024 * 1024) { setFileError("썸네일은 3MB 이하의 파일을 선택해 주세요."); event.target.value = ""; setSelectedFile(null); return; }
+          if (file && !["image/jpeg", "image/png", "image/webp"].includes(file.type)) { setFileError("JPG, PNG 또는 WebP 파일을 선택해 주세요."); event.target.value = ""; setSelectedFile(null); return; }
+          setSelectedFile(file);
+          if (file) setRemoveThumbnail(false);
+        }} /></label>
+        <p>JPG, PNG, 정지 WebP · 최대 3MB, 1,600만 픽셀. 파일을 올리면 이미지 주소보다 우선 적용됩니다.</p>
+        {fileError && <p role="alert" className={styles.fileError}>{fileError}</p>}
+        {visiblePreview && <img className={styles.thumbnailPreview} src={visiblePreview} alt="썸네일 미리보기" referrerPolicy="no-referrer" />}
+        {savedThumbnail && !selectedFile && <label className={styles.removeThumbnail}><input name="removeThumbnail" type="checkbox" checked={removeThumbnail} onChange={(event) => setRemoveThumbnail(event.target.checked)} /> 업로드한 썸네일 삭제</label>}
+      </div>}
       {kind === "profile" && <p className={styles.formMessage}>공개하면 이름, 소개, 관심 분야와 연락처가 모두 공개 페이지에 표시됩니다.</p>}
       <button className={styles.save} type="submit" disabled={pending}>{pending ? "저장 중…" : "저장하기"} <span aria-hidden="true">↗</span></button>
       {state.message && <p role="status" className={styles.formMessage}>{state.message}</p>}

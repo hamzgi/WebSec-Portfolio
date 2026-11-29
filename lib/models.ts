@@ -39,6 +39,10 @@ const projectSchema = new Schema({
   repositoryUrl: url(),
   liveUrl: url(),
   imageUrl: url(),
+  thumbnail: {
+    data: { type: Buffer, select: false },
+    updatedAt: Date,
+  },
   featured: { type: Boolean, default: false },
   github: {
     repositoryId: Number,

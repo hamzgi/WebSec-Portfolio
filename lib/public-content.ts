@@ -1,6 +1,7 @@
 import "server-only";
 import { connectToDatabase } from "@/lib/db";
 import { Profile, Project, Skill, Credential, Timeline } from "@/lib/models";
+import { thumbnailPath } from "@/lib/thumbnail-path";
 
 export type PublicPortfolio = {
   available: boolean;
@@ -30,7 +31,7 @@ export async function getPublicPortfolio(): Promise<PublicPortfolio> {
     await connectToDatabase();
     const [profile, projects, skills, credentials, timeline] = await Promise.all([
       Profile.findOne({ key: "primary", status: "published" }).select("displayName headline introduction interests email githubUrl linkedInUrl websiteUrl").lean(),
-      Project.find({ status: "published" }).select("title slug summary technologies featured imageUrl").sort({ featured: -1, sortOrder: 1, createdAt: -1, _id: 1 }).lean(),
+      Project.find({ status: "published" }).select("title slug summary technologies featured imageUrl thumbnail.updatedAt").sort({ featured: -1, sortOrder: 1, createdAt: -1, _id: 1 }).lean(),
       Skill.find({ status: "published" }).select("name category").sort({ sortOrder: 1, createdAt: -1, _id: 1 }).lean(),
       Credential.find({ status: "published" }).select("name issuer issuedAt credentialUrl").sort({ sortOrder: 1, createdAt: -1, _id: 1 }).lean(),
       Timeline.find({ status: "published" }).select("title organization description startDate endDate").sort({ sortOrder: 1, startDate: 1, _id: 1 }).lean(),
@@ -39,7 +40,7 @@ export async function getPublicPortfolio(): Promise<PublicPortfolio> {
     return {
       available: true,
       profile: profile ? { displayName: stringValue(profile.displayName), headline: stringValue(profile.headline), introduction: stringValue(profile.introduction), interests: textArray(profile.interests), email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "", githubUrl: publicHttpUrl(profile.githubUrl), linkedInUrl: publicHttpUrl(profile.linkedInUrl), websiteUrl: publicHttpUrl(profile.websiteUrl) } : null,
-      projects: projects.filter((p) => typeof p.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)).map((p) => ({ id: String(p._id), title: stringValue(p.title), slug: p.slug, summary: stringValue(p.summary), technologies: textArray(p.technologies), featured: p.featured === true, imageUrl: publicHttpUrl(p.imageUrl) })),
+      projects: projects.filter((p) => typeof p.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.slug)).map((p) => ({ id: String(p._id), title: stringValue(p.title), slug: p.slug, summary: stringValue(p.summary), technologies: textArray(p.technologies), featured: p.featured === true, imageUrl: thumbnailPath(String(p._id), p.thumbnail?.updatedAt) || publicHttpUrl(p.imageUrl) })),
       skills: skills.map((s) => ({ id: String(s._id), name: stringValue(s.name), category: stringValue(s.category) })),
       credentials: credentials.map((c) => ({ id: String(c._id), name: stringValue(c.name), issuer: stringValue(c.issuer), issuedAt: dateValue(c.issuedAt), credentialUrl: publicHttpUrl(c.credentialUrl) })),
       timeline: timeline.map((t) => ({ id: String(t._id), title: stringValue(t.title), organization: stringValue(t.organization), description: stringValue(t.description), startDate: dateValue(t.startDate), endDate: dateValue(t.endDate) })),
