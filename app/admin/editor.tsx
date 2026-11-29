@@ -29,12 +29,13 @@ export function Editor({ kind, id, initialValues }: { kind: EditableKind; id?: s
             )}
           </label>
         ))}
+        <label><span>공개 상태</span><select name="status" value={values.status || "draft"} onChange={(e) => change("status", e.target.value)}><option value="draft">임시저장</option><option value="published">공개</option></select></label>
         {kind !== "profile" && <>
-          <label><span>공개 상태</span><select name="status" value={values.status || "draft"} onChange={(e) => change("status", e.target.value)}><option value="draft">임시저장</option><option value="published">공개</option></select></label>
           <label><span>표시 순서 (작을수록 먼저)</span><input name="sortOrder" type="number" min="-99999" max="99999" step="1" value={values.sortOrder ?? "0"} onChange={(e) => change("sortOrder", e.target.value)} required /></label>
         </>}
         {kind === "project" && <label className={styles.checkbox}><input name="featured" type="checkbox" checked={values.featured === "true"} onChange={(e) => change("featured", String(e.target.checked))} /><span>대표 프로젝트로 표시</span></label>}
       </div>
+      {kind === "profile" && <p className={styles.formMessage}>공개하면 이름, 소개, 관심 분야와 연락처가 모두 공개 페이지에 표시됩니다.</p>}
       <button className={styles.save} type="submit" disabled={pending}>{pending ? "저장 중…" : "저장하기"} <span aria-hidden="true">↗</span></button>
       {state.message && <p role="status" className={styles.formMessage}>{state.message}</p>}
     </form>

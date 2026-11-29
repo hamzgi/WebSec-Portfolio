@@ -9,7 +9,7 @@ function form(values: Record<string, string>) {
 }
 
 test("profile input normalizes interests and clears empty optional fields", () => {
-  const result = parseContent("profile", form({ displayName: "  홍길동  ", interests: " 보안, Docker , , Kubernetes ", email: "" }));
+  const result = parseContent("profile", form({ displayName: "  홍길동  ", interests: " 보안, Docker , , Kubernetes ", email: "", status: "draft" }));
   assert.equal(result.displayName, "홍길동");
   assert.deepEqual(result.interests, ["보안", "Docker", "Kubernetes"]);
   assert.equal(result.email, undefined);
@@ -36,8 +36,8 @@ test("project slugs, technologies and featured status are validated", () => {
 });
 
 test("invalid URLs and emails are rejected on the server", () => {
-  assert.throws(() => parseContent("profile", form({ displayName: "A", githubUrl: "javascript:alert(1)" })), InputError);
-  assert.throws(() => parseContent("profile", form({ displayName: "A", email: "invalid" })), InputError);
+  assert.throws(() => parseContent("profile", form({ displayName: "A", githubUrl: "javascript:alert(1)", status: "draft" })), InputError);
+  assert.throws(() => parseContent("profile", form({ displayName: "A", email: "invalid", status: "draft" })), InputError);
 });
 
 test("dates must exist and end no earlier than start", () => {

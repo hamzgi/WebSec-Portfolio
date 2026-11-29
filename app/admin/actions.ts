@@ -48,6 +48,7 @@ export async function saveContent(_previous: SaveState, form: FormData): Promise
   }
   if (error) return { ok: false, message: error };
   revalidatePath("/admin");
+  revalidatePath("/");
   return { ok: true, message: "저장했습니다." };
 }
 
@@ -63,5 +64,6 @@ export async function deleteContent(form: FormData) {
     if (!result.deletedCount) message = "해당 항목을 찾을 수 없습니다.";
   } catch { message = "삭제하지 못했습니다. 데이터베이스 연결 상태를 확인해 주세요."; }
   revalidatePath("/admin");
+  revalidatePath("/");
   redirect(messageUrl(message, kind));
 }

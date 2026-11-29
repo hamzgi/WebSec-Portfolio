@@ -1,35 +1,15 @@
 import WhaleScene from "./whale-scene";
+import Link from "next/link";
+import { getPublicPortfolio } from "@/lib/public-content";
 
-const projectSamples = [
-  {
-    title: "Project name / 01",
-    kind: "WEB SECURITY",
-    description: "프로젝트의 문제, 맡은 역할, 그리고 보안 관점의 해결 과정을 적는 자리입니다.",
-    stack: ["Next.js", "Security", "Docker"],
-    tint: "blue",
-  },
-  {
-    title: "Project name / 02",
-    kind: "CLOUD NATIVE",
-    description: "GitHub 레포지토리와 연결될 카드입니다. 핵심 기술과 짧은 설명을 자동으로 불러오도록 확장할 수 있습니다.",
-    stack: ["Kubernetes", "CI/CD", "DevOps"],
-    tint: "aqua",
-  },
-  {
-    title: "Project name / 03",
-    kind: "RESEARCH NOTE",
-    description: "CTF, 보안 연구, 학습 기록처럼 문제 해결 방식을 보여주는 아카이브 카드입니다.",
-    stack: ["OWASP", "CTF", "Write-up"],
-    tint: "coral",
-  },
-];
+export const dynamic = "force-dynamic";
 
-const timeline = [
-  ["20XX", "NAVY", "해군 복무 경험을 한 줄로 정리합니다."],
-  ["20XX", "LEARNING", "보안·개발 공부를 시작한 계기와 집중한 분야를 적습니다."],
-  ["20XX", "BUILDING", "팀 프로젝트, 동아리, 공모전 등 주요 활동을 기록합니다."],
-  ["NOW", "DIVING DEEPER", "현재 탐구 중인 보안과 클라우드 네이티브 관심사를 보여줍니다."],
-];
+function displayUrl(value: string): string {
+  try { const url = new URL(value); return `${url.hostname}${url.pathname === "/" ? "" : url.pathname.replace(/\/$/, "")}`; }
+  catch { return ""; }
+}
+
+function dateLabel(value: string): string { return value ? value.slice(0, 7).replace("-", ".") : ""; }
 
 function Compass() {
   return (
@@ -46,14 +26,22 @@ function DepthMark() {
   return <span className="depth-mark" aria-hidden="true"><i /><i /><i /></span>;
 }
 
-export default function Home() {
+export default async function Home() {
+  const data = await getPublicPortfolio();
+  const { profile, projects, skills, credentials, timeline } = data;
+  const name = profile?.displayName || "DEEP DIVE";
+  const emptyMessage = data.available ? "아직 공개된 내용이 없습니다." : "지금은 내용을 불러올 수 없습니다.";
+  const contactLinks = profile ? [
+    ...(profile.email ? [{ label: "EMAIL", href: `mailto:${profile.email}`, value: profile.email, external: false }] : []),
+    ...([ ["GITHUB", profile.githubUrl], ["LINKEDIN", profile.linkedInUrl], ["WEBSITE", profile.websiteUrl] ] as const).filter(([, url]) => Boolean(url)).map(([label, url]) => ({ label, href: url, value: displayUrl(url), external: true })),
+  ] : [];
   return (
     <main id="top">
       <section className="hero" aria-labelledby="hero-title">
         <header className="topbar">
           <a className="wordmark" href="#top" aria-label="첫 화면으로 이동">
             <DepthMark />
-            <span>YOUR NAME</span>
+            <span>{name}</span>
           </a>
           <nav aria-label="주요 메뉴">
             <a href="#projects">Projects</a>
@@ -67,10 +55,7 @@ export default function Home() {
           <div className="hero-copy">
             <p className="kicker"><span /> NAVY VETERAN · WEB SECURITY · CLOUD NATIVE</p>
             <h1 id="hero-title">DEEP<br /><em>DIVE.</em></h1>
-            <p className="hero-intro">
-              깊이 있게 문제를 탐구하고, 흔들리지 않는 시스템을 만듭니다.<br />
-              보안과 클라우드를 항해하는 개발자 포트폴리오.
-            </p>
+            <p className="hero-intro">{profile?.headline || "보안과 기술을 탐구하며 경험을 기록합니다."}</p>
             <a className="solid-button" href="#projects">PORTFOLIO EXPEDITION</a>
           </div>
 
@@ -109,26 +94,27 @@ export default function Home() {
           <p className="kicker"><span /> REPOSITORY LOG</p>
           <h2 id="projects-title">WHAT I&apos;VE<br /><em>BUILT.</em></h2>
         </div>
-        <p className="section-lead">실제 구현물과 문제 해결의 과정을 모아두는 곳입니다. 추후 GitHub API를 연결하면 최신 레포지토리 정보를 이 영역에 표시할 수 있습니다.</p>
+        <p className="section-lead">프로젝트에 담긴 고민과 문제 해결의 과정을 소개합니다.</p>
 
         <div className="project-grid">
-          {projectSamples.map((project, index) => (
-            <article className={`project-card ${project.tint}`} key={project.title}>
-              <div className="card-top"><span>{project.kind}</span><span>0{index + 1}</span></div>
+          {projects.length === 0 && <p className="portfolio-empty">{emptyMessage}</p>}
+          {projects.map((project, index) => (
+            <article className={`project-card ${["blue", "aqua", "coral"][index % 3]}`} key={project.id}>
+              <div className="card-top"><span>{project.featured ? "FEATURED PROJECT" : "PROJECT"}</span><span>{String(index + 1).padStart(2, "0")}</span></div>
               <div className="project-visual" aria-hidden="true">
-                <div className="repo-window">
+                {project.imageUrl ? <img className="project-image" src={project.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <><div className="repo-window">
                   <div><i /><i /><i /></div>
-                  <code>{index === 1 ? "kubectl get pods" : "git status --secure"}</code>
-                  <span>{index === 1 ? "READY   3/3" : "SYSTEMS NOMINAL"}</span>
+                  <code>PROJECT / {String(index + 1).padStart(2, "0")}</code>
+                  <span>EXPLORE THE DETAILS</span>
                 </div>
-                <div className="buoy" />
+                <div className="buoy" /></>}
               </div>
               <div className="card-copy">
                 <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                <ul aria-label="기술 스택">{project.stack.map((tag) => <li key={tag}>{tag}</li>)}</ul>
+                {project.summary && <p>{project.summary}</p>}
+                {project.technologies.length > 0 && <ul aria-label="기술 스택">{project.technologies.map((tag, i) => <li key={`${tag}-${i}`}>{tag}</li>)}</ul>}
               </div>
-              <a href="#contact" className="case-link">CASE STUDY <span>+</span></a>
+              <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="case-link">CASE STUDY <span>+</span></Link>
             </article>
           ))}
         </div>
@@ -143,11 +129,11 @@ export default function Home() {
         <div className="about-content">
           <p className="kicker"><span /> PROFILE</p>
           <h2 id="about-title">CALM AT<br /><em>THE CORE.</em></h2>
-          <p className="about-copy">해군에서 배운 책임감과 침착함을 바탕으로, 복잡한 시스템을 차분하게 분석합니다. 웹 보안의 기본을 단단히 쌓고 컨테이너 환경에서 더 안전하게 운영되는 서비스를 탐구합니다.</p>
+          <p className="about-copy">{profile?.introduction || emptyMessage}</p>
           <div className="profile-columns">
-            <div><h3>STACK</h3><p>JavaScript · Next.js · Docker<br />Kubernetes · Git · Linux</p></div>
-            <div><h3>INTERESTS</h3><p>Web Security · Cloud Native<br />Infrastructure · CTF</p></div>
-            <div><h3>CERTIFICATES</h3><p>취득 자격증을<br />여기에 추가하세요.</p></div>
+            <div><h3>STACK</h3><p>{skills.length ? skills.map((skill) => skill.name).join(" · ") : emptyMessage}</p></div>
+            <div><h3>INTERESTS</h3><p>{profile?.interests.length ? profile.interests.join(" · ") : emptyMessage}</p></div>
+            <div><h3>CERTIFICATES</h3>{credentials.length ? <ul className="credential-list">{credentials.map((credential) => <li key={credential.id}>{credential.credentialUrl ? <a href={credential.credentialUrl} target="_blank" rel="noopener noreferrer">{credential.name} ↗</a> : credential.name}{credential.issuer && <span> · {credential.issuer}</span>}{credential.issuedAt && <span> · {dateLabel(credential.issuedAt)}</span>}</li>)}</ul> : <p>{emptyMessage}</p>}</div>
           </div>
         </div>
       </section>
@@ -157,16 +143,17 @@ export default function Home() {
           <div><p className="kicker"><span /> SHIP&apos;S LOG</p><h2 id="journey-title">THE <em>JOURNEY.</em></h2></div>
           <p>지나온 활동이 다음 탐험의 좌표가 됩니다.</p>
         </div>
-        <ol className="timeline">
-          {timeline.map(([date, title, description]) => (
-            <li key={date + title}>
+        {timeline.length ? <ol className="timeline">
+          {timeline.map((entry) => (
+            <li key={entry.id}>
               <div className="timeline-dot" />
-              <time>{date}</time>
-              <h3>{title}</h3>
-              <p>{description}</p>
+              <time dateTime={entry.startDate}>{dateLabel(entry.startDate)}{entry.endDate && ` — ${dateLabel(entry.endDate)}`}</time>
+              <h3>{entry.title}</h3>
+              {entry.organization && <p className="timeline-org">{entry.organization}</p>}
+              {entry.description && <p>{entry.description}</p>}
             </li>
           ))}
-        </ol>
+        </ol> : <p className="journey-empty">{emptyMessage}</p>}
       </section>
 
       <section className="contact" id="contact" aria-labelledby="contact-title">
@@ -174,16 +161,12 @@ export default function Home() {
         <p className="kicker"><span /> SEND A SIGNAL</p>
         <h2 id="contact-title">LET&apos;S MAKE<br />WAVES <em>TOGETHER.</em></h2>
         <p className="contact-copy">협업, 프로젝트, 또는 좋은 대화를 기다리고 있습니다.</p>
-        <div className="contact-links">
-          <a href="mailto:hello@example.com">EMAIL <span>hello@example.com</span></a>
-          <a href="https://github.com/" target="_blank" rel="noreferrer">GITHUB <span>github.com/your-id</span></a>
-          <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer">LINKEDIN <span>linkedin.com/in/your-id</span></a>
-        </div>
+        {contactLinks.length ? <div className="contact-links">{contactLinks.map((link) => <a href={link.href} key={link.label} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}<span>{link.value}</span></a>)}</div> : <p className="contact-empty">{emptyMessage}</p>}
       </section>
 
       <footer>
-        <a className="wordmark" href="#top"><DepthMark /><span>YOUR NAME</span></a>
-        <span>© 2026 · MADE WITH CURIOSITY</span>
+        <a className="wordmark" href="#top"><DepthMark /><span>{name}</span></a>
+        <span>© {new Date().getFullYear()} · MADE WITH CURIOSITY</span>
         <a href="#top">BACK TO SURFACE ↑</a>
       </footer>
     </main>

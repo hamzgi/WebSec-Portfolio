@@ -82,12 +82,14 @@ export function parseContent(kind: EditableKind, form: FormData): Record<string,
       result[field.name] = value ? (field.type === "date" ? new Date(`${value}T00:00:00.000Z`) : value) : undefined;
     }
   }
-  if (kind !== "profile") {
+  {
     const status = form.get("status");
     if (status !== "draft" && status !== "published") throw new InputError("공개 상태를 확인해 주세요.");
+    result.status = status;
+  }
+  if (kind !== "profile") {
     const rawOrder = form.get("sortOrder");
     if (typeof rawOrder !== "string" || !/^-?\d{1,5}$/.test(rawOrder)) throw new InputError("표시 순서는 -99999부터 99999까지 정수로 입력해 주세요.");
-    result.status = status;
     result.sortOrder = Number(rawOrder);
   }
   if (kind === "project") {

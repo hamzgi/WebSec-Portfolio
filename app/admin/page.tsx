@@ -24,8 +24,8 @@ function fieldValue(value: unknown): string {
 function editorValues(kind: EditableKind, entry?: Record<string, unknown>): Record<string, string> {
   const values: Record<string, string> = {};
   for (const field of fields[kind]) values[field.name] = fieldValue(entry?.[field.name]);
+  values.status = fieldValue(entry?.status) || "draft";
   if (kind !== "profile") {
-    values.status = fieldValue(entry?.status) || "draft";
     values.sortOrder = fieldValue(entry?.sortOrder) || "0";
   }
   if (kind === "project") values.featured = entry?.featured ? "true" : "false";
@@ -75,7 +75,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         {!databaseAvailable ? (
           <div className={styles.notice} role="alert">데이터베이스에 연결할 수 없습니다. 서버의 MONGODB_URI와 MongoDB Atlas 네트워크 접근 설정을 확인해 주세요.</div>
         ) : <>
-          <p className={styles.info}>저장한 내용은 다음 단계에서 포트폴리오 첫 화면에 연결됩니다. 공개로 설정한 프로젝트의 상세 페이지는 주소로 바로 볼 수 있으니 공개할 준비가 되었을 때 선택해 주세요.</p>
+          <p className={styles.info}>공개 상태로 저장한 내용만 포트폴리오 첫 화면에 표시됩니다. 자기소개를 공개하면 연락처도 함께 표시되니 내용을 확인한 후 공개해 주세요.</p>
           <nav className={styles.sectionNav} aria-label="관리 항목"><a href="#profile">자기소개</a><a href="#skill">기술 스택</a><a href="#credential">자격증</a><a href="#timeline">활동 이력</a><a href="#project">프로젝트</a></nav>
           <section id="profile" className={styles.section}>
             <div className={styles.sectionHeading}><div><p className={styles.eyebrow}>01 / PROFILE</p><h2>자기소개와 연락처</h2><p>나를 소개하는 기본 정보와 연락처를 작성해요.</p></div></div>

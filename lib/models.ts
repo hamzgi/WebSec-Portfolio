@@ -19,6 +19,7 @@ const options = { timestamps: true, strict: "throw", bufferCommands: false } as 
 
 const profileSchema = new Schema({
   key: { type: String, enum: ["primary"], default: "primary", required: true, unique: true },
+  status: { type: String, enum: ["draft", "published"], default: "draft", required: true },
   displayName: { ...text(100), required: true },
   headline: text(160),
   introduction: text(5000),
