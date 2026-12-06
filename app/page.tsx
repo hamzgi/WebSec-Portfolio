@@ -1,6 +1,7 @@
 import WhaleScene from "./whale-scene";
 import Link from "next/link";
 import { getPublicPortfolio } from "@/lib/public-content";
+import JourneyGallery from "./journey-gallery";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +29,7 @@ function DepthMark() {
 
 export default async function Home() {
   const data = await getPublicPortfolio();
-  const { profile, projects, skills, credentials, timeline } = data;
+  const { profile, projects, skills, credentials, timeline, journeyPhotos } = data;
   const name = profile?.displayName || "DEEP DIVE";
   const emptyMessage = data.available ? "아직 공개된 내용이 없습니다." : "지금은 내용을 불러올 수 없습니다.";
   const contactLinks = profile ? [
@@ -143,6 +144,7 @@ export default async function Home() {
           <div><p className="kicker"><span /> SHIP&apos;S LOG</p><h2 id="journey-title">THE <em>JOURNEY.</em></h2></div>
           <p>지나온 활동이 다음 탐험의 좌표가 됩니다.</p>
         </div>
+        <div className={journeyPhotos.length ? "journey-layout has-photos" : "journey-layout"}>
         {timeline.length ? <ol className="timeline">
           {timeline.map((entry) => (
             <li key={entry.id}>
@@ -154,6 +156,8 @@ export default async function Home() {
             </li>
           ))}
         </ol> : <p className="journey-empty">{emptyMessage}</p>}
+        <JourneyGallery photos={journeyPhotos} />
+        </div>
       </section>
 
       <section className="contact" id="contact" aria-labelledby="contact-title">

@@ -6,12 +6,12 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/admin-auth";
 import { isContentKind, parseContent, InputError, type ContentKind } from "@/lib/admin-content";
 import { connectToDatabase } from "@/lib/db";
-import { Profile, Skill, Credential, Timeline, Project } from "@/lib/models";
+import { Profile, Skill, Credential, Timeline, Project, JourneyPhoto } from "@/lib/models";
 import { prepareThumbnail, ThumbnailError } from "@/lib/thumbnail";
-import { thumbnailPath } from "@/lib/thumbnail-path";
+import { thumbnailPath, journeyPhotoPath } from "@/lib/thumbnail-path";
 
 function modelFor(kind: ContentKind): Model<Record<string, unknown>> {
-  return ({ skill: Skill, credential: Credential, timeline: Timeline, project: Project }[kind]) as unknown as Model<Record<string, unknown>>;
+  return ({ skill: Skill, credential: Credential, timeline: Timeline, journeyPhoto: JourneyPhoto, project: Project }[kind]) as unknown as Model<Record<string, unknown>>;
 }
 
 function messageUrl(message: string, kind: string) {
@@ -33,8 +33,9 @@ export async function saveContent(_previous: SaveState, form: FormData): Promise
     const data = parseContent(kind, form);
     let thumbnail: Buffer | undefined;
     const remove = form.get("removeThumbnail");
-    if (kind === "project") {
+    if (kind === "project" || kind === "journeyPhoto") {
       if (remove !== null && remove !== "on") throw new InputError("썸네일 설정을 확인해 주세요.");
+      if (kind === "journeyPhoto" && remove !== null) throw new InputError("사진을 삭제하려면 사진 항목을 삭제해 주세요.");
       const file = form.get("thumbnailFile");
       if (file !== null && !(file instanceof File)) throw new InputError("이미지 파일을 확인해 주세요.");
       if (file instanceof File && file.size > 0) {
@@ -51,13 +52,15 @@ export async function saveContent(_previous: SaveState, form: FormData): Promise
       const model = modelFor(kind);
       const doc = id === "new" ? new model() : await model.findById(id);
       if (!doc) throw new InputError("해당 항목을 찾을 수 없습니다.");
+      if (kind === "journeyPhoto" && !thumbnail && !doc.get("thumbnail.updatedAt")) throw new InputError("사진 파일을 선택해 주세요.");
       doc.set(data);
-      if (kind === "project" && thumbnail) {
+      if ((kind === "project" || kind === "journeyPhoto") && thumbnail) {
         doc.set("thumbnail.data", thumbnail);
         doc.set("thumbnail.updatedAt", new Date());
       } else if (kind === "project" && remove === "on") doc.set("thumbnail", undefined);
       await doc.save();
       if (kind === "project") thumbnailUrl = thumbnailPath(String(doc._id), doc.get("thumbnail.updatedAt"));
+      if (kind === "journeyPhoto") thumbnailUrl = journeyPhotoPath(String(doc._id), doc.get("thumbnail.updatedAt"));
     }
   } catch (err) {
     if (err instanceof InputError) error = err.message;
@@ -69,7 +72,7 @@ export async function saveContent(_previous: SaveState, form: FormData): Promise
   if (error) return { ok: false, message: error };
   revalidatePath("/admin");
   revalidatePath("/");
-  return { ok: true, message: "저장했습니다.", ...(kind === "project" ? { thumbnailUrl: thumbnailUrl || "" } : {}) };
+  return { ok: true, message: "저장했습니다.", ...((kind === "project" || kind === "journeyPhoto") ? { thumbnailUrl: thumbnailUrl || "" } : {}) };
 }
 
 export async function deleteContent(form: FormData) {

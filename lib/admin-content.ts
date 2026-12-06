@@ -1,4 +1,4 @@
-export const contentKinds = ["skill", "credential", "timeline", "project"] as const;
+export const contentKinds = ["skill", "credential", "timeline", "journeyPhoto", "project"] as const;
 export type ContentKind = typeof contentKinds[number];
 export type EditableKind = ContentKind | "profile";
 
@@ -33,6 +33,9 @@ export const fields: Record<EditableKind, Field[]> = {
     { name: "startDate", label: "시작일", max: 10, type: "date", required: true },
     { name: "endDate", label: "종료일", max: 10, type: "date" },
     { name: "description", label: "활동 설명", max: 5000, type: "textarea" },
+  ],
+  journeyPhoto: [
+    { name: "title", label: "사진 설명", max: 160, required: true },
   ],
   project: [
     { name: "title", label: "프로젝트 이름", max: 160, required: true },

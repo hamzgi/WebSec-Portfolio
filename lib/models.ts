@@ -84,6 +84,16 @@ const timelineSchema = new Schema({
   ...visibility,
 }, options);
 
+const journeyPhotoSchema = new Schema({
+  title: { ...text(160), required: true },
+  thumbnail: {
+    data: { type: Buffer, select: false },
+    updatedAt: Date,
+  },
+  ...visibility,
+}, options);
+journeyPhotoSchema.index({ status: 1, sortOrder: 1, createdAt: -1 });
+
 const siteSettingsSchema = new Schema({
   key: { type: String, enum: ["primary"], default: "primary", required: true, unique: true },
   siteTitle: { ...text(160), required: true },
@@ -96,6 +106,7 @@ export type ProjectDocument = InferSchemaType<typeof projectSchema>;
 export type SkillDocument = InferSchemaType<typeof skillSchema>;
 export type CredentialDocument = InferSchemaType<typeof credentialSchema>;
 export type TimelineDocument = InferSchemaType<typeof timelineSchema>;
+export type JourneyPhotoDocument = InferSchemaType<typeof journeyPhotoSchema>;
 export type SiteSettingsDocument = InferSchemaType<typeof siteSettingsSchema>;
 
 // Reuse models during development hot reload rather than recompiling them.
@@ -104,4 +115,5 @@ export const Project = (models.Project as Model<ProjectDocument>) || model("Proj
 export const Skill = (models.Skill as Model<SkillDocument>) || model("Skill", skillSchema);
 export const Credential = (models.Credential as Model<CredentialDocument>) || model("Credential", credentialSchema);
 export const Timeline = (models.Timeline as Model<TimelineDocument>) || model("Timeline", timelineSchema);
+export const JourneyPhoto = (models.JourneyPhoto as Model<JourneyPhotoDocument>) || model("JourneyPhoto", journeyPhotoSchema);
 export const SiteSettings = (models.SiteSettings as Model<SiteSettingsDocument>) || model("SiteSettings", siteSettingsSchema);

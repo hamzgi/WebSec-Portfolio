@@ -15,6 +15,9 @@ const nextConfig = {
     }, {
       source: "/api/project-thumbnails/:path*",
       headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; sandbox; frame-ancestors 'none'" }],
+    }, {
+      source: "/api/journey-photos/:path*",
+      headers: [{ key: "Content-Security-Policy", value: "default-src 'none'; sandbox; frame-ancestors 'none'" }],
     }];
   },
   experimental: { serverActions: { bodySizeLimit: "4mb" } },
