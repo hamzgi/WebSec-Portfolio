@@ -2,6 +2,7 @@ import WhaleScene from "./whale-scene";
 import Link from "next/link";
 import { getPublicPortfolio } from "@/lib/public-content";
 import JourneyGallery from "./journey-gallery";
+import ProjectCard from "./project-card";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +31,7 @@ function DepthMark() {
 export default async function Home() {
   const data = await getPublicPortfolio();
   const { profile, projects, skills, credentials, timeline, journeyPhotos } = data;
+  const selectedProjects = projects.slice(0, 5);
   const name = profile?.displayName || "DEEP DIVE";
   const emptyMessage = data.available ? "아직 공개된 내용이 없습니다." : "지금은 내용을 불러올 수 없습니다.";
   const mapGroups = [
@@ -113,36 +115,18 @@ export default async function Home() {
 
         <div className="project-grid">
           {projects.length === 0 && <p className="portfolio-empty">{emptyMessage}</p>}
-          {projects.map((project, index) => (
-            <article className={`project-card ${["blue", "aqua", "coral"][index % 3]}`} key={project.id}>
-              <div className="card-top"><span>{project.featured ? "FEATURED PROJECT" : "PROJECT"}</span><span>{String(index + 1).padStart(2, "0")}</span></div>
-              <div className="project-visual" aria-hidden="true">
-                {project.imageUrl ? <img className="project-image" src={project.imageUrl} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <><div className="repo-window">
-                  <div><i /><i /><i /></div>
-                  <code>PROJECT / {String(index + 1).padStart(2, "0")}</code>
-                  <span>EXPLORE THE DETAILS</span>
-                </div>
-                <div className="buoy" /></>}
-              </div>
-              <div className="card-copy">
-                <h3>{project.title}</h3>
-                {project.summary && <p>{project.summary}</p>}
-                {project.technologies.length > 0 && <ul aria-label="기술 스택">{project.technologies.map((tag, i) => <li key={`${tag}-${i}`}>{tag}</li>)}</ul>}
-              </div>
-              <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="case-link">CASE STUDY <span>+</span></Link>
-            </article>
-          ))}
-          {projects.length > 0 && projects.length % 3 !== 0 && (
-            <aside className={`project-next${projects.length % 3 === 1 ? " project-next-wide" : ""}`} aria-label="앞으로의 프로젝트">
-              <div className="project-next-top"><span>THE NEXT CHAPTER</span><span aria-hidden="true">✳</span></div>
+          {selectedProjects.map((project, index) => <ProjectCard project={project} index={index} key={project.id} />)}
+          {data.available && (
+            <Link href="/projects" className={`project-next${selectedProjects.length % 3 === 1 ? " project-next-wide" : selectedProjects.length % 3 === 0 ? " project-next-full" : ""}`} aria-label="전체 프로젝트 보기">
+              <div className="project-next-top"><span>PROJECT ARCHIVE</span><span aria-hidden="true">✳</span></div>
               <div className="project-next-content">
                 <div className="project-next-mark" aria-hidden="true"><span>✳</span></div>
-                <p className="project-next-label">MORE TO COME</p>
-                <h3>MORE<br /><em>TO COME.</em></h3>
-                <p className="project-next-copy">앞으로의 프로젝트도<br />이곳에 차곡차곡 기록하겠습니다.</p>
+                <p className="project-next-label">EXPLORE THE ARCHIVE</p>
+                <h3>VIEW<br /><em>ALL PROJECTS.</em></h3>
+                <p className="project-next-copy">지금까지 진행한<br />모든 프로젝트를 살펴보세요.</p>
               </div>
-              <div className="project-next-bottom"><span>KEEP EXPLORING</span><span aria-hidden="true">↗</span></div>
-            </aside>
+              <div className="project-next-bottom"><span>전체 프로젝트 보기</span><span aria-hidden="true">↗</span></div>
+            </Link>
           )}
         </div>
       </section>
