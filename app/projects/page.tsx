@@ -1,5 +1,6 @@
 import Link from "next/link";
 import ProjectCard from "@/app/project-card";
+import AnchorMark from "@/app/anchor-mark";
 import { getPublicPortfolio } from "@/lib/public-content";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,7 @@ export default async function ProjectsPage() {
   return (
     <main className="archive-page">
       <header className="archive-header">
-        <Link className="wordmark" href="/" aria-label="첫 화면으로 이동"><span className="depth-mark" aria-hidden="true"><i /><i /><i /></span><span>{profile?.displayName || "DEEP DIVE"}</span></Link>
+        <Link className="wordmark" href="/" aria-label="첫 화면으로 이동"><AnchorMark /><span>{profile?.displayName || "DEEP DIVE"}</span></Link>
         <Link className="archive-home" href="/#projects">← 포트폴리오로 돌아가기</Link>
       </header>
       <section aria-labelledby="archive-title">
@@ -27,7 +28,7 @@ export default async function ProjectsPage() {
           {projects.length ? projects.map((project, index) => <ProjectCard project={project} index={index} key={project.id} />) : <p className="portfolio-empty">{available ? "아직 공개된 프로젝트가 없습니다." : "지금은 프로젝트를 불러올 수 없습니다."}</p>}
         </div>
       </section>
-      <footer><Link className="wordmark" href="/">{profile?.displayName || "DEEP DIVE"}</Link><Link href="/#projects">← 포트폴리오로 돌아가기</Link></footer>
+      <footer><Link className="wordmark" href="/"><AnchorMark /><span>{profile?.displayName || "DEEP DIVE"}</span></Link><Link href="/#projects">← 포트폴리오로 돌아가기</Link></footer>
     </main>
   );
 }

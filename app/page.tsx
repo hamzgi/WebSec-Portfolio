@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getPublicPortfolio } from "@/lib/public-content";
 import JourneyGallery from "./journey-gallery";
 import ProjectCard from "./project-card";
+import AnchorMark from "./anchor-mark";
 
 export const dynamic = "force-dynamic";
 
@@ -22,10 +23,6 @@ function Compass() {
       <circle cx="36" cy="36" r="3" fill="var(--seafoam)" />
     </svg>
   );
-}
-
-function DepthMark() {
-  return <span className="depth-mark" aria-hidden="true"><i /><i /><i /></span>;
 }
 
 export default async function Home() {
@@ -49,7 +46,7 @@ export default async function Home() {
       <section className="hero" aria-labelledby="hero-title">
         <header className="topbar">
           <a className="wordmark" href="#top" aria-label="첫 화면으로 이동">
-            <DepthMark />
+            <AnchorMark />
             <span>{name}</span>
           </a>
           <nav aria-label="주요 메뉴">
@@ -189,7 +186,7 @@ export default async function Home() {
       </section>
 
       <footer>
-        <a className="wordmark" href="#top"><DepthMark /><span>{name}</span></a>
+        <a className="wordmark" href="#top"><AnchorMark /><span>{name}</span></a>
         <span>© {new Date().getFullYear()} · MADE WITH CURIOSITY</span>
         <a href="#top">BACK TO SURFACE ↑</a>
       </footer>
