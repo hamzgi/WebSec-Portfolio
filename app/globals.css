@@ -73,10 +73,10 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 .project-summary-counts span { color: var(--muted); font-size: .85rem; }
 .project-route { width: 100%; height: 2.8rem; color: var(--ocean); }
 .project-summary > p { margin: 0; color: var(--muted); line-height: 1.7; font-size: .9rem; word-break: keep-all; }
-.about > .section-index { grid-row: 1 / span 2; }
-.about-art { grid-row: 1 / span 2; }
-@media (max-width: 900px) { .project-summary { grid-column: 2; }.about > .section-index { grid-row: auto; }.about-art { grid-row: 2; } }
-@media (max-width: 580px) { .project-summary { grid-column: auto; padding: 2rem 1.4rem; }.about-art { grid-row: auto; min-height: 400px; } }
+.about > .section-index { display: none; }
+.about-art { grid-column: 1 / span 2; grid-row: 1 / span 2; }
+@media (max-width: 900px) { .project-summary { grid-column: 2; }.about > .section-index { display: block; grid-row: auto; }.about-art { grid-column: 1; grid-row: 2; } }
+@media (max-width: 580px) { .project-summary { grid-column: auto; padding: 2rem 1.4rem; }.about-art { grid-column: auto; grid-row: auto; min-height: 400px; } }
 
 /* A map of real, published portfolio entries around the owner. */
 .about-art { display: flex; align-items: stretch; }
@@ -90,8 +90,9 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 .mindmap-center span { color: var(--ocean); font: .58rem 'DM Mono', monospace; letter-spacing: .05em; }
 .mindmap-center strong { font-size: clamp(.9rem, 1.3vw, 1.2rem); overflow-wrap: anywhere; line-height: 1.2; }
 .mindmap-center i { position: absolute; top: -8px; right: 4px; color: var(--coral); font-size: 1.3rem; font-style: normal; }
-.mindmap-node { min-width: 0; padding: clamp(.8rem, 1.6vw, 1.25rem); border: 1px solid rgba(206,242,236,.36); background: rgba(6,41,59,.83); box-shadow: 6px 6px 0 rgba(3,28,42,.18); }
+.mindmap-node { min-width: 0; width: min(100%, 340px); padding: clamp(.8rem, 1.6vw, 1.25rem); border: 1px solid rgba(206,242,236,.36); background: rgba(6,41,59,.83); box-shadow: 6px 6px 0 rgba(3,28,42,.18); }
 .mindmap-activity { grid-area: activity; }.mindmap-projects { grid-area: projects; }.mindmap-credentials { grid-area: credentials; }.mindmap-focus { grid-area: focus; }
+.mindmap-projects, .mindmap-focus { justify-self: end; }
 .mindmap-label { color: #91d5d5; font: .6rem 'DM Mono', monospace; letter-spacing: .08em; }
 .mindmap-node h3 { margin: .5rem 0 .75rem; font-size: .95rem; color: #fff; }
 .mindmap-node ul { list-style: none; padding: 0; margin: 0; display: grid; gap: .4rem; }

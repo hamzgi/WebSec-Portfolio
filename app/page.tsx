@@ -139,7 +139,7 @@ export default async function Home() {
         <div className="section-index">02 / ABOUT THE DEVELOPER</div>
         <div className="about-art">
           <div className="mindmap" aria-label="나의 경험 마인드맵">
-            <div className="mindmap-heading"><span>MY MAP / EXPERIENCES</span><span aria-hidden="true">✳</span></div>
+            <div className="mindmap-heading"><span>02 / MY MAP · EXPERIENCES</span><span aria-hidden="true">✳</span></div>
             <svg className="mindmap-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50 C45 40 37 30 20 24 M50 50 C55 40 63 30 80 24 M50 50 C45 60 37 70 20 76 M50 50 C55 60 63 70 80 76" /><circle cx="20" cy="24" r=".7" /><circle cx="80" cy="24" r=".7" /><circle cx="20" cy="76" r=".7" /><circle cx="80" cy="76" r=".7" /></svg>
             <div className="mindmap-center"><span>MY JOURNEY</span><strong>{name}</strong><i aria-hidden="true">✳</i></div>
             {mapGroups.map((group) => <section className={`mindmap-node mindmap-${group.key}`} key={group.key} aria-label={group.title}>
