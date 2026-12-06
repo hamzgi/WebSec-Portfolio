@@ -61,9 +61,9 @@ export default async function Home() {
         <div className="hero-layout">
           <div className="hero-copy">
             <p className="kicker"><span /> NAVY VETERAN · WEB SECURITY · CLOUD NATIVE</p>
-            <h1 id="hero-title">DEEP<br /><em>DIVE.</em></h1>
+            <h1 id="hero-title" className="hero-heading">SECURITY<br /><em>&amp; CLOUD.</em></h1>
             <p className="hero-intro">{profile?.headline || "보안과 기술을 탐구하며 경험을 기록합니다."}</p>
-            <a className="solid-button" href="#projects">PORTFOLIO EXPEDITION</a>
+            <a className="solid-button" href="#projects">VIEW PROJECTS</a>
           </div>
 
           <div className="hero-model" aria-label="마우스를 따라 움직이는 3D 고래 모델">
@@ -99,7 +99,7 @@ export default async function Home() {
         <div className="section-index">01 / SELECTED PROJECTS</div>
         <div className="section-title-block">
           <p className="kicker"><span /> REPOSITORY LOG</p>
-          <h2 id="projects-title">WHAT I&apos;VE<br /><em>BUILT.</em></h2>
+          <h2 id="projects-title">MY<br /><em>PROJECTS.</em></h2>
         </div>
         <aside className="project-summary" aria-label="공개 프로젝트 요약">
           <div className="project-summary-head"><span>PROJECT LOG</span><span aria-hidden="true">✳</span></div>
@@ -153,7 +153,7 @@ export default async function Home() {
         </div>
         <div className="about-content">
           <p className="kicker"><span /> PROFILE</p>
-          <h2 id="about-title">CALM AT<br /><em>THE CORE.</em></h2>
+          <h2 id="about-title">ABOUT<br /><em>ME.</em></h2>
           <p className="about-copy">{profile?.introduction || emptyMessage}</p>
           <div className="profile-columns">
             <div><h3>STACK</h3><p>{skills.length ? skills.map((skill) => skill.name).join(" · ") : emptyMessage}</p></div>
@@ -165,8 +165,8 @@ export default async function Home() {
 
       <section className="journey" id="journey" aria-labelledby="journey-title">
         <div className="journey-heading">
-          <div><p className="kicker"><span /> SHIP&apos;S LOG</p><h2 id="journey-title">THE <em>JOURNEY.</em></h2></div>
-          <p>지나온 활동이 다음 탐험의 좌표가 됩니다.</p>
+          <div><p className="kicker"><span /> SHIP&apos;S LOG</p><h2 id="journey-title">MY <em>ACTIVITIES.</em></h2></div>
+          <p>참여한 활동과 배움의 과정을 기록했습니다.</p>
         </div>
         <div className={journeyPhotos.length ? "journey-layout has-photos" : "journey-layout"}>
         {timeline.length ? <ol className="timeline">
@@ -187,7 +187,7 @@ export default async function Home() {
       <section className="contact" id="contact" aria-labelledby="contact-title">
         <div className="contact-orbit" aria-hidden="true"><span>LET&apos;S BUILD · LET&apos;S LEARN · LET&apos;S EXPLORE · </span></div>
         <p className="kicker"><span /> SEND A SIGNAL</p>
-        <h2 id="contact-title">LET&apos;S MAKE<br />WAVES <em>TOGETHER.</em></h2>
+        <h2 id="contact-title">LET&apos;S<br /><em>CONNECT.</em></h2>
         <p className="contact-copy">협업, 프로젝트, 또는 좋은 대화를 기다리고 있습니다.</p>
         {contactLinks.length ? <div className="contact-links">{contactLinks.map((link) => <a href={link.href} key={link.label} {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{link.label}<span>{link.value}</span></a>)}</div> : <p className="contact-empty">{emptyMessage}</p>}
       </section>
