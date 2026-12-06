@@ -17,7 +17,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
   const repositoryUrl = publicHttpUrl(project.repositoryUrl);
   const liveUrl = publicHttpUrl(project.liveUrl);
   const thumbnailUrl = thumbnailPath(String(project._id), project.thumbnail?.updatedAt) || publicHttpUrl(project.imageUrl);
-  return <main className={styles.page}><article className={styles.shell}>
+  return <main className={`${styles.page} public-project-detail`}><article className={styles.shell}>
     <Link className={styles.back} href="/projects">← 전체 프로젝트 보기</Link>
     <section className={styles.section}>
       <p className={styles.eyebrow}>PROJECT / {project.featured ? "FEATURED" : "PORTFOLIO"}</p>

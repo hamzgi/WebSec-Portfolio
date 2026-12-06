@@ -78,7 +78,6 @@ function Bubbles() {
 export default function WhaleScene() {
   return (
     <Canvas dpr={[1, 1.75]} camera={{ position: [0, 0.05, 7.35], fov: 37 }}>
-      <color attach="background" args={["#eaf7f4"]} />
       <fog attach="fog" args={["#eaf7f4", 6, 14]} />
       <ambientLight intensity={1.8} />
       <directionalLight position={[3.5, 4.5, 4]} intensity={1.8} color="#fff8f3" />

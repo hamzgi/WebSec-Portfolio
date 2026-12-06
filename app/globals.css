@@ -135,3 +135,33 @@ footer { display: flex; align-items: center; justify-content: space-between; gap
 
 .hero-heading { font-size: clamp(3.2rem, 5.15vw, 6rem); line-height: .9; letter-spacing: -.08em; }
 @media (max-width: 400px) { .journey h2, .contact h2 { font-size: clamp(2.8rem, 13vw, 3.8rem); } }
+
+/* Sunlit water moves behind the public portfolio; content stays on light surfaces. */
+.hero { isolation: isolate; overflow: hidden; background: #b8e5ed; }
+.hero::before, .journey::before { content: ''; position: absolute; z-index: -1; inset: -5%; pointer-events: none; background-size: cover; background-position: center; animation: ocean-swell 24s ease-in-out infinite alternate; }
+.hero::before { background-image: linear-gradient(90deg, rgba(239,251,252,.94) 0%, rgba(232,249,252,.75) 31%, rgba(228,249,252,.39) 64%, rgba(232,249,252,.65) 100%), url('/images/ocean-surface.webp'); }
+.hero::after, .journey::after { content: ''; position: absolute; z-index: -1; inset: -12%; pointer-events: none; opacity: .35; background: radial-gradient(ellipse at 35% 35%, rgba(255,255,255,.65), transparent 43%), radial-gradient(ellipse at 80% 65%, rgba(115,220,237,.5), transparent 42%); mix-blend-mode: soft-light; animation: ocean-light 17s ease-in-out infinite alternate; }
+.hero-aside { background: rgba(239,251,252,.48); }
+.hero-model { background: rgba(223,247,252,.08); }
+.hero-model::before { opacity: .6; }
+.hero-foot, .topbar { background: rgba(238,250,252,.4); }
+.projects { background: linear-gradient(rgba(217,243,248,.82), rgba(228,248,249,.88)), url('/images/ocean-surface.webp') center / cover; }
+.projects > .section-index, .projects > .section-title-block, .about-content, .about > .section-index { background: rgba(243,252,252,.86); }
+.projects .project-grid { background: rgba(12,38,50,.22); }
+.project-card { background: rgba(245,252,252,.94); }
+.project-card:hover { background: #e9f9fb; }
+.project-summary { background: rgba(224,246,248,.9) !important; }
+.project-next { background-color: #dcf3f5; }
+.about-art { background: linear-gradient(rgba(6,58,80,.88), rgba(8,69,88,.9)), url('/images/ocean-surface.webp') center / cover !important; }
+.about-content { background: linear-gradient(rgba(245,252,252,.91), rgba(236,250,251,.91)), url('/images/ocean-surface.webp') center / cover; }
+.journey { position: relative; isolation: isolate; overflow: hidden; background: #d7f2f5; }
+.journey::before { background-image: linear-gradient(rgba(237,251,251,.88), rgba(226,247,249,.9)), url('/images/ocean-surface.webp'); animation-duration: 30s; animation-direction: alternate-reverse; }
+.contact { background: linear-gradient(rgba(8,70,91,.91), rgba(6,55,77,.94)), url('/images/ocean-surface.webp') center / cover; }
+.archive-page { background: linear-gradient(rgba(238,251,252,.88), rgba(227,247,249,.9)), url('/images/ocean-surface.webp') center top / cover; }
+.archive-header, .archive-page footer { background: rgba(244,252,252,.86); }
+.archive-intro { background: linear-gradient(90deg, rgba(234,250,251,.92), rgba(225,247,249,.75)), url('/images/ocean-surface.webp') center / cover; }
+.archive-grid { background: rgba(241,251,252,.76); }
+main.public-project-detail { background: linear-gradient(rgba(234,250,251,.87), rgba(222,246,249,.91)), url('/images/ocean-surface.webp') center / cover fixed; }
+@keyframes ocean-swell { from { transform: translate3d(-1%, -1%, 0) scale(1.03); } to { transform: translate3d(1%, 1%, 0) scale(1.09); } }
+@keyframes ocean-light { from { transform: translate3d(-3%, 1%, 0); } to { transform: translate3d(3%, -1%, 0); } }
+@media (prefers-reduced-motion: reduce) { .hero::before, .hero::after, .journey::before, .journey::after { animation: none; } }
