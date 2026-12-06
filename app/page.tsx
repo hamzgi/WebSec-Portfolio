@@ -132,6 +132,18 @@ export default async function Home() {
               <Link href={`/projects/${encodeURIComponent(project.slug)}`} className="case-link">CASE STUDY <span>+</span></Link>
             </article>
           ))}
+          {projects.length > 0 && projects.length % 3 !== 0 && (
+            <aside className={`project-next${projects.length % 3 === 1 ? " project-next-wide" : ""}`} aria-label="앞으로의 프로젝트">
+              <div className="project-next-top"><span>THE NEXT CHAPTER</span><span aria-hidden="true">✳</span></div>
+              <div className="project-next-content">
+                <div className="project-next-mark" aria-hidden="true"><span>✳</span></div>
+                <p className="project-next-label">MORE TO COME</p>
+                <h3>MORE<br /><em>TO COME.</em></h3>
+                <p className="project-next-copy">앞으로의 프로젝트도<br />이곳에 차곡차곡 기록하겠습니다.</p>
+              </div>
+              <div className="project-next-bottom"><span>KEEP EXPLORING</span><span aria-hidden="true">↗</span></div>
+            </aside>
+          )}
         </div>
       </section>
 
