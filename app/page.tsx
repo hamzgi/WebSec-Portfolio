@@ -32,6 +32,12 @@ export default async function Home() {
   const { profile, projects, skills, credentials, timeline, journeyPhotos } = data;
   const name = profile?.displayName || "DEEP DIVE";
   const emptyMessage = data.available ? "아직 공개된 내용이 없습니다." : "지금은 내용을 불러올 수 없습니다.";
+  const mapGroups = [
+    { key: "activity", title: "활동 이력", label: "JOURNEY", items: timeline.map((entry) => entry.title), href: "#journey" },
+    { key: "projects", title: "프로젝트", label: "PROJECTS", items: projects.map((project) => project.title), href: "#projects" },
+    { key: "credentials", title: "자격증", label: "CERTIFICATES", items: credentials.map((credential) => credential.name), href: "#about-title" },
+    { key: "focus", title: "기술과 관심 분야", label: "FOCUS", items: [...new Set([...skills.map((skill) => skill.name), ...(profile?.interests || [])])], href: "#about-title" },
+  ];
   const contactLinks = profile ? [
     ...(profile.email ? [{ label: "EMAIL", href: `mailto:${profile.email}`, value: profile.email, external: false }] : []),
     ...([ ["GITHUB", profile.githubUrl], ["LINKEDIN", profile.linkedInUrl], ["WEBSITE", profile.websiteUrl] ] as const).filter(([, url]) => Boolean(url)).map(([label, url]) => ({ label, href: url, value: displayUrl(url), external: true })),
@@ -132,11 +138,17 @@ export default async function Home() {
       <section className="about section-grid" id="about" aria-labelledby="about-title">
         <div className="section-index">02 / ABOUT THE DEVELOPER</div>
         <div className="about-art">
-          <div className="depth-rings" aria-hidden="true"><i /><i /><i /><i /></div>
-          <p aria-hidden="true">KEEP<br />EXPLORING</p>
-          <div className="about-focus">
-            <div className="about-focus-heading"><span>SONAR / CURRENT FOCUS</span><span aria-hidden="true">●</span></div>
-            {profile?.interests.length ? <ul aria-label="현재 관심 분야">{profile.interests.map((interest, index) => <li key={`${interest}-${index}`}><span aria-hidden="true">◦</span>{interest}</li>)}</ul> : <p className="about-focus-empty">{data.available ? "관심 분야를 준비하고 있습니다." : "관심 분야를 불러올 수 없습니다."}</p>}
+          <div className="mindmap" aria-label="나의 경험 마인드맵">
+            <div className="mindmap-heading"><span>MY MAP / EXPERIENCES</span><span aria-hidden="true">✳</span></div>
+            <svg className="mindmap-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 50 C45 40 37 30 20 24 M50 50 C55 40 63 30 80 24 M50 50 C45 60 37 70 20 76 M50 50 C55 60 63 70 80 76" /><circle cx="20" cy="24" r=".7" /><circle cx="80" cy="24" r=".7" /><circle cx="20" cy="76" r=".7" /><circle cx="80" cy="76" r=".7" /></svg>
+            <div className="mindmap-center"><span>MY JOURNEY</span><strong>{name}</strong><i aria-hidden="true">✳</i></div>
+            {mapGroups.map((group) => <section className={`mindmap-node mindmap-${group.key}`} key={group.key} aria-label={group.title}>
+              <span className="mindmap-label">{group.label}</span>
+              <h3>{group.title}</h3>
+              {group.items.length ? <ul>{group.items.slice(0, 3).map((item, index) => <li key={`${item}-${index}`}>{item}</li>)}</ul> : <span className="mindmap-empty">{data.available ? "등록된 내용이 없습니다." : "불러올 수 없습니다."}</span>}
+              {group.items.length > 3 && <a href={group.href}>+{group.items.length - 3}개 더 보기</a>}
+            </section>)}
+            <span className="mindmap-foot" aria-hidden="true">MAPPING THE JOURNEY, ONE STEP AT A TIME</span>
           </div>
         </div>
         <div className="about-content">
