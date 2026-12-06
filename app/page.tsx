@@ -95,7 +95,15 @@ export default async function Home() {
           <p className="kicker"><span /> REPOSITORY LOG</p>
           <h2 id="projects-title">WHAT I&apos;VE<br /><em>BUILT.</em></h2>
         </div>
-        <p className="section-lead">프로젝트에 담긴 고민과 문제 해결의 과정을 소개합니다.</p>
+        <aside className="project-summary" aria-label="공개 프로젝트 요약">
+          <div className="project-summary-head"><span>PROJECT LOG</span><span aria-hidden="true">✳</span></div>
+          <div className="project-summary-counts">
+            <div><strong>{data.available ? String(projects.length).padStart(2, "0") : "—"}</strong><span>공개 프로젝트</span></div>
+            <div><strong>{data.available ? String(projects.filter((project) => project.featured).length).padStart(2, "0") : "—"}</strong><span>대표 프로젝트</span></div>
+          </div>
+          <svg className="project-route" viewBox="0 0 300 45" preserveAspectRatio="none" aria-hidden="true"><path d="M4 33 H68 L98 12 H163 L187 25 H296" fill="none" stroke="currentColor" strokeWidth="1" /><circle cx="4" cy="33" r="3" fill="currentColor" /><circle cx="98" cy="12" r="3" fill="currentColor" /><circle cx="187" cy="25" r="3" fill="currentColor" /><circle cx="296" cy="25" r="3" fill="currentColor" /></svg>
+          <p>프로젝트에 담긴 고민과 문제 해결의 과정을 소개합니다.</p>
+        </aside>
 
         <div className="project-grid">
           {projects.length === 0 && <p className="portfolio-empty">{emptyMessage}</p>}
@@ -123,9 +131,13 @@ export default async function Home() {
 
       <section className="about section-grid" id="about" aria-labelledby="about-title">
         <div className="section-index">02 / ABOUT THE DEVELOPER</div>
-        <div className="about-art" aria-hidden="true">
-          <div className="depth-rings"><i /><i /><i /><i /></div>
-          <p>KEEP<br />EXPLORING</p>
+        <div className="about-art">
+          <div className="depth-rings" aria-hidden="true"><i /><i /><i /><i /></div>
+          <p aria-hidden="true">KEEP<br />EXPLORING</p>
+          <div className="about-focus">
+            <div className="about-focus-heading"><span>SONAR / CURRENT FOCUS</span><span aria-hidden="true">●</span></div>
+            {profile?.interests.length ? <ul aria-label="현재 관심 분야">{profile.interests.map((interest, index) => <li key={`${interest}-${index}`}><span aria-hidden="true">◦</span>{interest}</li>)}</ul> : <p className="about-focus-empty">{data.available ? "관심 분야를 준비하고 있습니다." : "관심 분야를 불러올 수 없습니다."}</p>}
+          </div>
         </div>
         <div className="about-content">
           <p className="kicker"><span /> PROFILE</p>
