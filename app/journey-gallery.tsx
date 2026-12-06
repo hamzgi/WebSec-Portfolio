@@ -18,7 +18,7 @@ export default function JourneyGallery({ photos }: { photos: Photo[] }) {
   }, []);
   useEffect(() => {
     if (photos.length < 2 || paused || interacting || reducedMotion) return;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % photos.length), 6000);
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % photos.length), 4000);
     return () => window.clearInterval(timer);
   }, [photos.length, paused, interacting, reducedMotion]);
   if (!photos.length) return null;
