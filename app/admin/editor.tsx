@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { fields, type EditableKind } from "@/lib/admin-content";
 import { saveContent, type SaveState } from "./actions";
 import styles from "./panel.module.css";
+import ProjectMarkdown from "@/app/project-markdown";
 
 type Values = Record<string, string>;
 
@@ -58,6 +59,7 @@ export function Editor({ kind, id, initialValues, initialThumbnailUrl = "" }: { 
             ) : (
               <input name={field.name} type={field.type || "text"} value={values[field.name] || ""} onChange={(e) => change(field.name, e.target.value)} required={field.required} maxLength={field.max} />
             )}
+            {kind === "project" && field.name === "description" && <small className={styles.markdownHint}>Markdown 지원: 제목, 굵게, 목록, 링크, 이미지, 표, 코드 블록. HTML은 표시되지 않습니다.</small>}
           </label>
         ))}
         <label><span>공개 상태</span><select name="status" value={values.status || "draft"} onChange={(e) => change("status", e.target.value)}><option value="draft">임시저장</option><option value="published">공개</option></select></label>
@@ -66,6 +68,10 @@ export function Editor({ kind, id, initialValues, initialThumbnailUrl = "" }: { 
         </>}
         {kind === "project" && <label className={styles.checkbox}><input name="featured" type="checkbox" checked={values.featured === "true"} onChange={(e) => change("featured", String(e.target.checked))} /><span>대표 프로젝트로 표시</span></label>}
       </div>
+      {kind === "project" && <details className={styles.markdownPreview}>
+        <summary>상세 설명 미리보기</summary>
+        {values.description?.trim() ? <ProjectMarkdown content={values.description} className={styles.projectDescription} tableClassName={styles.markdownTable} /> : <p className={styles.markdownHint}>상세 설명을 입력하면 이곳에서 미리 볼 수 있습니다.</p>}
+      </details>}
       {hasImage && <div className={styles.thumbnailEditor}>
         <label><span>{kind === "journeyPhoto" ? "활동 사진 파일" : "썸네일 파일"}</span><input ref={fileInput} name="thumbnailFile" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => {
           const file = event.target.files?.[0] || null;
